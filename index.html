@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo de Escolhas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .game {
+      background: #1c1c1c;
+      padding: 20px;
+      width: 360px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .status {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .story {
+      margin: 15px 0;
+      min-height: 80px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .game-over {
+      color: #f87171;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>Sobrevivência Urbana</h1>
+    <div class="status" id="status"></div>
+    <div class="story" id="story"></div>
+    <div id="choices"></div>
+  </div>
+
+  <script>
+    let player = {
+      vida: 100,
+      energia: 100,
+      dinheiro: 50
+    };
+
+    function updateStatus() {
+      document.getElementById('status').innerText =
+        `Vida: ${player.vida} | Energia: ${player.energia} | Dinheiro: R$${player.dinheiro}`;
+    }
+
+    function gameOver(reason) {
+      document.getElementById('story').innerHTML = `<div class="game-over">GAME OVER<br>${reason}</div>`;
+      document.getElementById('choices').innerHTML = '<button onclick="location.reload()">Recomeçar</button>';
+    }
+
+    function showScene(text, options) {
+      if (player.vida <= 0) return gameOver('Você ficou sem vida.');
+      if (player.energia <= 0) return gameOver('Você desmaiou de exaustão.');
+      if (player.dinheiro < 0) return gameOver('Você faliu completamente.');
+
+      updateStatus();
+      document.getElementById('story').innerText = text;
+      const choicesDiv = document.getElementById('choices');
+      choicesDiv.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.text;
+        btn.onclick = opt.action;
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function startGame() {
+      showScene(
+        'Você acorda em uma cidade perigosa. O que deseja fazer?',
+        [
+          {
+            text: 'Procurar trabalho',
+            action: () => {
+              player.energia -= 20;
+              player.dinheiro += 40;
+              showScene('Você trabalhou o dia inteiro e ganhou algum dinheiro.', nextOptions());
+            }
+          },
+          {
+            text: 'Explorar a cidade',
+            action: () => {
+              player.energia -= 30;
+              player.vida -= 20;
+              showScene('Você se meteu em confusão nas ruas.', nextOptions());
+            }
+          },
+          {
+            text: 'Descansar em casa',
+            action: () => {
+              player.energia += 30;
+              if (player.energia > 100) player.energia = 100;
+              showScene('Você descansou e recuperou energia.', nextOptions());
+            }
+          }
+        ]
+      );
+    }
+
+    function nextOptions() {
+      return [
+        {
+          text: 'Ir ao mercado (-R$20, +Vida)',
+          action: () => {
+            player.dinheiro -= 20;
+            player.vida += 20;
+            if (player.vida > 100) player.vida = 100;
+            showScene('Você se alimentou melhor.', nextOptions());
+          }
+        },
+        {
+          text: 'Continuar explorando',
+          action: () => {
+            player.energia -= 20;
+            player.vida -= 10;
+            showScene('A cidade continua perigosa...', nextOptions());
+          }
+        }
+      ];
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
